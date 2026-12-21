@@ -1,0 +1,396 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    padding-top: env(safe-area-inset-top);
+    overscroll-behavior-y: contain;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  @media (max-width: 768px) {
+    input, select, textarea {
+      font-size: 16px;
+    }
+  }
+}
+
+/* Custom thin scrollbar for horizontal filters and chat feeds */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes pkFirePulse {
+  0%, 100% {
+    filter: brightness(1) saturate(1.1);
+    transform: scaleY(1);
+  }
+  50% {
+    filter: brightness(1.3) saturate(1.45);
+    transform: scaleY(1.06);
+  }
+}
+
+@keyframes pkVsImpact {
+  0% {
+    transform: scale(0.86) rotate(-6deg);
+    box-shadow: 0 0 12px rgba(244, 196, 78, 0.45);
+  }
+  50% {
+    transform: scale(1.08) rotate(3deg);
+    box-shadow: 0 0 28px rgba(232, 28, 122, 0.85);
+  }
+  100% {
+    transform: scale(0.86) rotate(-6deg);
+    box-shadow: 0 0 12px rgba(244, 196, 78, 0.45);
+  }
+}
+
+@keyframes luckyBoxShake {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  20% { transform: rotate(-8deg) scale(1.06); }
+  40% { transform: rotate(8deg) scale(1.1); }
+  60% { transform: rotate(-6deg) scale(1.08); }
+  80% { transform: rotate(5deg) scale(1.04); }
+}
+
+@keyframes vipGlowSovereign {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(192, 132, 252, 0.55), 0 0 18px rgba(124, 58, 237, 0.35);
+    filter: brightness(1);
+  }
+  50% {
+    box-shadow: 0 0 14px rgba(216, 180, 254, 0.9), 0 0 28px rgba(192, 38, 211, 0.65);
+    filter: brightness(1.14);
+  }
+}
+
+@keyframes vipGlowMonarch {
+  0%, 100% {
+    box-shadow: 0 0 9px rgba(249, 115, 22, 0.6), 0 0 20px rgba(219, 39, 119, 0.4);
+    filter: brightness(1);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(251, 191, 36, 0.95), 0 0 32px rgba(236, 72, 153, 0.72);
+    filter: brightness(1.18);
+  }
+}
+
+@keyframes vipGlowSupreme {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(244, 196, 78, 0.75), 0 0 22px rgba(232, 28, 122, 0.55);
+    filter: brightness(1.02) saturate(1.08);
+  }
+  50% {
+    box-shadow: 0 0 18px rgba(254, 240, 138, 1), 0 0 36px rgba(232, 28, 122, 0.85), 0 0 48px rgba(109, 40, 217, 0.55);
+    filter: brightness(1.22) saturate(1.25);
+  }
+}
+
+@keyframes vipShimmerSweep {
+  0% {
+    transform: translateX(-160%) skewX(-20deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  55% {
+    transform: translateX(280%) skewX(-20deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(280%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+@keyframes vipEmblemPulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15);
+  }
+}
+
+@keyframes vip12BadgePulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 12px rgba(244, 196, 78, 0.8), 0 0 24px rgba(232, 28, 122, 0.6);
+    filter: brightness(1.04) saturate(1.12);
+  }
+  50% {
+    transform: scale(1.045);
+    box-shadow: 0 0 20px rgba(254, 240, 138, 1), 0 0 38px rgba(232, 28, 122, 0.9), 0 0 52px rgba(139, 92, 246, 0.65);
+    filter: brightness(1.24) saturate(1.3);
+  }
+}
+
+@keyframes vip12SparkleTwinkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.55) rotate(0deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.2) rotate(35deg);
+  }
+  75% {
+    opacity: 0.5;
+    transform: scale(0.8) rotate(70deg);
+  }
+}
+
+@keyframes vip12SupremeEmblem {
+  0%, 100% {
+    transform: scale(1) rotate(-4deg);
+  }
+  50% {
+    transform: scale(1.22) rotate(8deg);
+  }
+}
+
+.animate-pk-fire {
+  animation: pkFirePulse 1.1s ease-in-out infinite;
+}
+
+.animate-pk-vs {
+  animation: pkVsImpact 1.6s ease-in-out infinite;
+}
+
+.animate-lucky-box {
+  animation: luckyBoxShake 0.7s ease-in-out infinite;
+}
+
+.vip-glow-10 {
+  animation: vipGlowSovereign 2.1s ease-in-out infinite;
+}
+
+.vip-glow-11 {
+  animation: vipGlowMonarch 1.8s ease-in-out infinite;
+}
+
+.vip-glow-12 {
+  animation: vipGlowSupreme 1.5s ease-in-out infinite;
+}
+
+.vip-supreme-pulse {
+  animation: vip12BadgePulse 1.45s ease-in-out infinite;
+}
+
+.vip-sparkle-a {
+  animation: vip12SparkleTwinkle 1.3s ease-in-out infinite;
+}
+
+.vip-sparkle-b {
+  animation: vip12SparkleTwinkle 1.3s ease-in-out 0.65s infinite;
+}
+
+.vip-supreme-emblem {
+  animation: vip12SupremeEmblem 1.45s ease-in-out infinite;
+}
+
+@keyframes vipFrameHaloSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes vip12FrameGlow {
+  0%, 100% {
+    box-shadow: 0 0 12px rgba(244, 196, 78, 0.7), 0 0 24px rgba(232, 28, 122, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 22px rgba(254, 240, 138, 1), 0 0 38px rgba(245, 158, 11, 0.75);
+  }
+}
+
+.vip-shimmer-bar {
+  animation: vipShimmerSweep 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.vip-emblem-pulse {
+  animation: vipEmblemPulse 1.8s ease-in-out infinite;
+}
+
+.vip-frame-halo-spin {
+  animation: vipFrameHaloSpin 4.5s linear infinite;
+}
+
+.vip-frame-12-glow {
+  animation: vip12FrameGlow 1.6s ease-in-out infinite;
+}
+
+@keyframes vipBoardEntrySlide {
+  0% {
+    opacity: 0;
+    transform: translateX(-36px) scale(0.94);
+  }
+  14% {
+    opacity: 1;
+    transform: translateX(0) scale(1.02);
+  }
+  24%, 82% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(28px) scale(0.97);
+  }
+}
+
+@keyframes vipBeamSweep {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.75;
+  }
+  70% {
+    transform: translateX(260%) skewX(-20deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(260%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+@keyframes vipBoardArrowMove {
+  0%, 100% {
+    transform: translateX(0);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translateX(5px);
+    opacity: 1;
+  }
+}
+
+.animate-vip-board-entry {
+  animation: vipBoardEntrySlide 4.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-vip-beam-sweep {
+  animation: vipBeamSweep 2.1s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-vip-board-arrow {
+  animation: vipBoardArrowMove 1.15s ease-in-out infinite;
+}
+
+@keyframes micVoiceRing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+}
+
+@keyframes micEqBar {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-mic-ring {
+  animation: micVoiceRing 1.35s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-mic-ring-outer {
+  animation: micVoiceRing 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.45s infinite;
+}
+
+@keyframes micUserAura {
+  0%, 100% {
+    transform: scale(0.98);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.9;
+  }
+}
+
+.animate-mic-user-aura {
+  animation: micUserAura 1.1s ease-in-out infinite;
+}
+
+.animate-mic-bar-1 {
+  transform-origin: bottom;
+  animation: micEqBar 0.68s ease-in-out infinite;
+}
+
+.animate-mic-bar-2 {
+  transform-origin: bottom;
+  animation: micEqBar 0.56s ease-in-out 0.16s infinite;
+}
+
+.animate-mic-bar-3 {
+  transform-origin: bottom;
+  animation: micEqBar 0.74s ease-in-out 0.32s infinite;
+}
+
+@keyframes topBannerScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-top-banner-marquee {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: topBannerScroll var(--banner-duration, 18s) linear infinite;
+}
+
+.group:hover .animate-top-banner-marquee,
+.group:focus-within .animate-top-banner-marquee {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,214 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        ((request.auth.token.email == 'mdkkhan258000@gmail.com' || request.auth.token.email == 'mdkkhan25800@gmail.com') && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidBlockedList(list) {
+      return list is list &&
+        list.size() <= 50 &&
+        (list.size() == 0 || (list[0] is string && list[0].size() <= 128));
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'ownerId', 'displayName', 'aishaId', 'coinBalance', 'diamondBalance',
+          'vipLevel', 'showOnlineStatus', 'blockedUserIds', 'referralCode',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'displayName', 'aishaId', 'city', 'country',
+          'coinBalance', 'diamondBalance', 'vipLevel', 'svipLevel',
+          'showOnlineStatus', 'blockedUserIds', 'lastCheckInDate',
+          'referralCode', 'referredBy', 'avatarUrl', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 64 &&
+        isValidId(data.aishaId) && data.aishaId.size() <= 32 &&
+        (!('city' in data) || (data.city is string && data.city.size() <= 64)) &&
+        (!('country' in data) || (data.country is string && data.country.size() <= 64)) &&
+        data.coinBalance is number && data.coinBalance >= 0 &&
+        data.diamondBalance is number && data.diamondBalance >= 0 &&
+        data.vipLevel is int && data.vipLevel >= 1 && data.vipLevel <= 12 &&
+        (!('svipLevel' in data) || (data.svipLevel is int && data.svipLevel >= 1 && data.svipLevel <= 12)) &&
+        data.showOnlineStatus is bool &&
+        isValidBlockedList(data.blockedUserIds) &&
+        (!('lastCheckInDate' in data) || (data.lastCheckInDate is string && data.lastCheckInDate.size() <= 16)) &&
+        isValidId(data.referralCode) && data.referralCode.size() <= 32 &&
+        (!('referredBy' in data) || (data.referredBy is string && data.referredBy.size() <= 32)) &&
+        (!('avatarUrl' in data) || (data.avatarUrl is string && data.avatarUrl.size() <= 200000)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWalletTransaction(data) {
+      return data.keys().hasAll(['ownerId', 'title', 'amount', 'txType', 'dateLabel', 'createdAt']) &&
+        data.keys().hasOnly(['ownerId', 'title', 'amount', 'txType', 'dateLabel', 'createdAt']) &&
+        isValidId(data.ownerId) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.amount is string && data.amount.size() >= 1 && data.amount.size() <= 48 &&
+        data.txType in ['credit', 'debit', 'withdraw'] &&
+        data.dateLabel is string && data.dateLabel.size() <= 40 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidVipAssignment(data) {
+      return data.keys().hasAll(['userId', 'userName', 'vipLevel', 'assignedAtLabel', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['userId', 'userName', 'vipLevel', 'assignedAtLabel', 'createdAt', 'updatedAt']) &&
+        isValidId(data.userId) && data.userId.size() <= 32 &&
+        data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 64 &&
+        data.vipLevel is int && data.vipLevel >= 1 && data.vipLevel <= 12 &&
+        data.assignedAtLabel is string && data.assignedAtLabel.size() <= 48 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminContact(data) {
+      return data.keys().hasAll(['name', 'userId', 'role', 'phone', 'region', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['name', 'userId', 'role', 'phone', 'telegram', 'region', 'status', 'createdAt', 'updatedAt']) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 64 &&
+        isValidId(data.userId) && data.userId.size() <= 32 &&
+        data.role in ['superadmin', 'admin', 'bd', 'agency', 'coinseller', 'manager'] &&
+        data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 32 &&
+        (!('telegram' in data) || (data.telegram is string && data.telegram.size() <= 64)) &&
+        data.region is string && data.region.size() <= 64 &&
+        data.status in ['active', 'paused'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidReferralClaim(data) {
+      return data.keys().hasAll(['referrerCode', 'referredUid', 'rewardCoins', 'createdAt']) &&
+        data.keys().hasOnly(['referrerCode', 'referredUid', 'rewardCoins', 'createdAt']) &&
+        isValidId(data.referrerCode) && data.referrerCode.size() <= 32 &&
+        isValidId(data.referredUid) &&
+        data.rewardCoins == 100 &&
+        data.createdAt is timestamp;
+    }
+
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(userId) && isVerifiedUser() &&
+        isValidUserProfile(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        userId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isVerifiedUser() &&
+        isValidUserProfile(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (isOwner(userId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'city', 'country', 'coinBalance', 'diamondBalance',
+              'vipLevel', 'svipLevel', 'showOnlineStatus', 'blockedUserIds',
+              'lastCheckInDate', 'referredBy', 'avatarUrl', 'updatedAt'
+            ]))
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+
+      match /transactions/{transactionId} {
+        allow get: if isValidId(userId) && isValidId(transactionId) && (
+          isAdmin() ||
+          (isOwner(userId) && get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid)
+        );
+        allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+        allow create: if isValidId(userId) && isValidId(transactionId) && isVerifiedUser() &&
+          isValidWalletTransaction(incoming()) &&
+          incoming().ownerId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+        allow update, delete: if isValidId(userId) && isValidId(transactionId) && isAdmin();
+      }
+    }
+
+    match /vipAssignments/{assignmentId} {
+      allow get: if isValidId(assignmentId) && isSignedIn();
+      allow list: if isSignedIn() && resource.data.vipLevel >= 1 && resource.data.vipLevel <= 12;
+      allow create: if isValidId(assignmentId) && isAdmin() &&
+        isValidVipAssignment(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(assignmentId) && isAdmin() &&
+        isValidVipAssignment(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'userId', 'userName', 'vipLevel', 'assignedAtLabel', 'updatedAt'
+        ]);
+      allow delete: if isValidId(assignmentId) && isAdmin();
+    }
+
+    match /adminContacts/{contactId} {
+      allow get: if isValidId(contactId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(contactId) && isAdmin() &&
+        isValidAdminContact(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(contactId) && isAdmin() &&
+        isValidAdminContact(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'userId', 'role', 'phone', 'telegram', 'region', 'status', 'updatedAt'
+        ]);
+      allow delete: if isValidId(contactId) && isAdmin();
+    }
+
+    match /referrals/{referralId} {
+      allow get: if isValidId(referralId) && isSignedIn() && (
+        existing().referredUid == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (resource.data.referredUid == request.auth.uid || isAdmin());
+      allow create: if isValidId(referralId) && isVerifiedUser() &&
+        isValidReferralClaim(incoming()) &&
+        incoming().referredUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update, delete: if isValidId(referralId) && isAdmin();
+    }
+  }
+}

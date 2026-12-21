@@ -1,0 +1,371 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'mdkkhan258000@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidBlockedList(list) {
+      return list is list &&
+        list.size() <= 50 &&
+        (list.size() == 0 || (list[0] is string && list[0].size() <= 128));
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'ownerId', 'displayName', 'aishaId', 'coinBalance', 'diamondBalance',
+          'vipLevel', 'showOnlineStatus', 'blockedUserIds', 'referralCode',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'displayName', 'aishaId', 'city', 'country',
+          'coinBalance', 'diamondBalance', 'vipLevel', 'svipLevel',
+          'showOnlineStatus', 'blockedUserIds', 'lastCheckInDate',
+          'referralCode', 'referredBy', 'avatarUrl', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 64 &&
+        isValidId(data.aishaId) && data.aishaId.size() <= 32 &&
+        (!('city' in data) || (data.city is string && data.city.size() <= 64)) &&
+        (!('country' in data) || (data.country is string && data.country.size() <= 64)) &&
+        data.coinBalance is number && data.coinBalance >= 0 &&
+        data.diamondBalance is number && data.diamondBalance >= 0 &&
+        data.vipLevel is int && data.vipLevel >= 1 && data.vipLevel <= 12 &&
+        (!('svipLevel' in data) || (data.svipLevel is int && data.svipLevel >= 1 && data.svipLevel <= 12)) &&
+        data.showOnlineStatus is bool &&
+        isValidBlockedList(data.blockedUserIds) &&
+        (!('lastCheckInDate' in data) || (data.lastCheckInDate is string && data.lastCheckInDate.size() <= 16)) &&
+        isValidId(data.referralCode) && data.referralCode.size() <= 32 &&
+        (!('referredBy' in data) || (data.referredBy is string && data.referredBy.size() <= 32)) &&
+        (!('avatarUrl' in data) || (data.avatarUrl is string && data.avatarUrl.size() <= 200000)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWalletTransaction(data) {
+      return data.keys().hasAll(['ownerId', 'title', 'amount', 'txType', 'dateLabel', 'createdAt']) &&
+        data.keys().hasOnly(['ownerId', 'title', 'amount', 'txType', 'dateLabel', 'createdAt']) &&
+        isValidId(data.ownerId) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.amount is string && data.amount.size() >= 1 && data.amount.size() <= 48 &&
+        data.txType in ['credit', 'debit', 'withdraw'] &&
+        data.dateLabel is string && data.dateLabel.size() <= 40 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidVipAssignment(data) {
+      return data.keys().hasAll(['userId', 'userName', 'vipLevel', 'assignedAtLabel', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['userId', 'userName', 'vipLevel', 'assignedAtLabel', 'createdAt', 'updatedAt']) &&
+        isValidId(data.userId) && data.userId.size() <= 32 &&
+        data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 64 &&
+        data.vipLevel is int && data.vipLevel >= 1 && data.vipLevel <= 12 &&
+        data.assignedAtLabel is string && data.assignedAtLabel.size() <= 48 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminContact(data) {
+      return data.keys().hasAll(['name', 'userId', 'role', 'phone', 'region', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['name', 'userId', 'role', 'phone', 'telegram', 'region', 'status', 'createdAt', 'updatedAt']) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 64 &&
+        isValidId(data.userId) && data.userId.size() <= 32 &&
+        data.role in ['superadmin', 'admin', 'bd', 'agency', 'coinseller', 'manager'] &&
+        data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 32 &&
+        (!('telegram' in data) || (data.telegram is string && data.telegram.size() <= 64)) &&
+        data.region is string && data.region.size() <= 64 &&
+        data.status in ['active', 'paused'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidReferralClaim(data) {
+      return data.keys().hasAll(['referrerCode', 'referredUid', 'rewardCoins', 'createdAt']) &&
+        data.keys().hasOnly(['referrerCode', 'referredUid', 'rewardCoins', 'createdAt']) &&
+        isValidId(data.referrerCode) && data.referrerCode.size() <= 32 &&
+        isValidId(data.referredUid) &&
+        data.rewardCoins == 100 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAutoControllerConfig(data) {
+      return data.keys().hasAll([
+          'playerWinPercent', 'companySharePercent', 'roomRewardPercent',
+          'autoCreditRoomRewards', 'autoCompanyCollection', 'gamesEnabled',
+          'appVersion', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'playerWinPercent', 'companySharePercent', 'roomRewardPercent',
+          'autoCreditRoomRewards', 'autoCompanyCollection', 'gamesEnabled',
+          'appVersion', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.playerWinPercent is number && data.playerWinPercent >= 1 && data.playerWinPercent <= 95 &&
+        data.companySharePercent is number && data.companySharePercent >= 5 && data.companySharePercent <= 99 &&
+        data.roomRewardPercent is number && data.roomRewardPercent >= 0 && data.roomRewardPercent <= 50 &&
+        data.autoCreditRoomRewards is bool &&
+        data.autoCompanyCollection is bool &&
+        data.gamesEnabled is bool &&
+        data.appVersion is string && data.appVersion.size() >= 1 && data.appVersion.size() <= 24 &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 64 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidRoomReward(data) {
+      return data.keys().hasAll([
+          'ownerId', 'dateStr', 'roomNumber', 'roomTitle', 'hostId', 'hostName',
+          'coinsDropped', 'rewardPercent', 'rewardCoins', 'creditedCoins', 'status',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'dateStr', 'roomNumber', 'roomTitle', 'hostId', 'hostName',
+          'coinsDropped', 'rewardPercent', 'rewardCoins', 'creditedCoins', 'status',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.dateStr is string && data.dateStr.size() >= 8 && data.dateStr.size() <= 16 &&
+        isValidId(data.roomNumber) && data.roomNumber.size() <= 32 &&
+        data.roomTitle is string && data.roomTitle.size() >= 1 && data.roomTitle.size() <= 80 &&
+        isValidId(data.hostId) && data.hostId.size() <= 32 &&
+        data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 64 &&
+        data.coinsDropped is number && data.coinsDropped >= 0 &&
+        data.rewardPercent is number && data.rewardPercent >= 0 && data.rewardPercent <= 50 &&
+        data.rewardCoins is number && data.rewardCoins >= 0 &&
+        data.creditedCoins is number && data.creditedCoins >= 0 &&
+        data.status in ['auto-credited', 'pending'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAppHistory(data) {
+      return data.keys().hasAll([
+          'ownerId', 'category', 'title', 'detail', 'actorId',
+          'amountCoins', 'companyCoins', 'dateStr', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'category', 'title', 'detail', 'actorId',
+          'amountCoins', 'companyCoins', 'dateStr', 'createdAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.category in ['room-reward', 'game-round', 'admin-action', 'coin-drop', 'app-update'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.detail is string && data.detail.size() >= 1 && data.detail.size() <= 240 &&
+        data.actorId is string && data.actorId.size() >= 1 && data.actorId.size() <= 64 &&
+        data.amountCoins is number && data.amountCoins >= 0 &&
+        data.companyCoins is number && data.companyCoins >= 0 &&
+        data.dateStr is string && data.dateStr.size() >= 8 && data.dateStr.size() <= 16 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAppUpdate(data) {
+      return data.keys().hasAll([
+          'version', 'title', 'notes', 'featureTag', 'isActive',
+          'publishedBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'version', 'title', 'notes', 'featureTag', 'isActive',
+          'publishedBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.version is string && data.version.size() >= 1 && data.version.size() <= 24 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        data.notes is string && data.notes.size() >= 1 && data.notes.size() <= 400 &&
+        data.featureTag is string && data.featureTag.size() >= 1 && data.featureTag.size() <= 40 &&
+        data.isActive is bool &&
+        data.publishedBy is string && data.publishedBy.size() >= 1 && data.publishedBy.size() <= 64 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(userId) && isVerifiedUser() &&
+        isValidUserProfile(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        userId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isVerifiedUser() &&
+        isValidUserProfile(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (isOwner(userId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'city', 'country', 'coinBalance', 'diamondBalance',
+              'vipLevel', 'svipLevel', 'showOnlineStatus', 'blockedUserIds',
+              'lastCheckInDate', 'referredBy', 'avatarUrl', 'updatedAt'
+            ]))
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+
+      match /transactions/{transactionId} {
+        allow get: if isValidId(userId) && isValidId(transactionId) && (
+          isAdmin() ||
+          (isOwner(userId) && get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid)
+        );
+        allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+        allow create: if isValidId(userId) && isValidId(transactionId) && isVerifiedUser() &&
+          isValidWalletTransaction(incoming()) &&
+          incoming().ownerId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+        allow update, delete: if isValidId(userId) && isValidId(transactionId) && isAdmin();
+      }
+    }
+
+    match /vipAssignments/{assignmentId} {
+      allow get: if isValidId(assignmentId) && isSignedIn();
+      allow list: if isSignedIn() && resource.data.vipLevel >= 1 && resource.data.vipLevel <= 12;
+      allow create: if isValidId(assignmentId) && isAdmin() &&
+        isValidVipAssignment(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(assignmentId) && isAdmin() &&
+        isValidVipAssignment(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'userId', 'userName', 'vipLevel', 'assignedAtLabel', 'updatedAt'
+        ]);
+      allow delete: if isValidId(assignmentId) && isAdmin();
+    }
+
+    match /adminContacts/{contactId} {
+      allow get: if isValidId(contactId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(contactId) && isAdmin() &&
+        isValidAdminContact(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(contactId) && isAdmin() &&
+        isValidAdminContact(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'userId', 'role', 'phone', 'telegram', 'region', 'status', 'updatedAt'
+        ]);
+      allow delete: if isValidId(contactId) && isAdmin();
+    }
+
+    match /referrals/{referralId} {
+      allow get: if isValidId(referralId) && isSignedIn() && (
+        existing().referredUid == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (resource.data.referredUid == request.auth.uid || isAdmin());
+      allow create: if isValidId(referralId) && isVerifiedUser() &&
+        isValidReferralClaim(incoming()) &&
+        incoming().referredUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update, delete: if isValidId(referralId) && isAdmin();
+    }
+
+    match /appConfig/{configId} {
+      allow get: if isValidId(configId) && isSignedIn();
+      allow list: if isSignedIn() && resource.data.playerWinPercent >= 0;
+      allow create: if isValidId(configId) && isAdmin() &&
+        isValidAutoControllerConfig(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(configId) && isAdmin() &&
+        isValidAutoControllerConfig(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'playerWinPercent', 'companySharePercent', 'roomRewardPercent',
+          'autoCreditRoomRewards', 'autoCompanyCollection', 'gamesEnabled',
+          'appVersion', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(configId) && isAdmin();
+    }
+
+    match /roomRewards/{rewardId} {
+      allow get: if isValidId(rewardId) && isSignedIn() && (
+        existing().ownerId == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(rewardId) && isVerifiedUser() &&
+        isValidRoomReward(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(rewardId) && isVerifiedUser() &&
+        isValidRoomReward(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (isOwner(existing().ownerId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'coinsDropped', 'rewardPercent', 'rewardCoins', 'creditedCoins', 'status', 'updatedAt'
+            ]))
+        );
+      allow delete: if isValidId(rewardId) && isAdmin();
+    }
+
+    match /appHistory/{historyId} {
+      allow get: if isValidId(historyId) && isSignedIn() && (
+        existing().ownerId == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(historyId) && isVerifiedUser() &&
+        isValidAppHistory(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update, delete: if isValidId(historyId) && isAdmin();
+    }
+
+    match /appUpdates/{updateId} {
+      allow get: if isValidId(updateId) && isSignedIn();
+      allow list: if isSignedIn() && resource.data.isActive is bool;
+      allow create: if isValidId(updateId) && isAdmin() &&
+        isValidAppUpdate(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(updateId) && isAdmin() &&
+        isValidAppUpdate(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'version', 'title', 'notes', 'featureTag', 'isActive', 'publishedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(updateId) && isAdmin();
+    }
+  }
+}

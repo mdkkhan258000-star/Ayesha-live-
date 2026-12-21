@@ -1,0 +1,6 @@
+{
+  "name": "AISHA Live",
+  "description": "Live video & audio rooms, PK battles, virtual gifting, and creator rewards on AISHA Live.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

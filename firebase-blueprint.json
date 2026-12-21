@@ -1,0 +1,394 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile, wallet balances, VIP tier, privacy preferences, and referral metadata.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the profile owner.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public creator or viewer display name.",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "aishaId": {
+          "type": "string",
+          "description": "AISHA Live numeric or alphanumeric user ID.",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "country": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "coinBalance": {
+          "type": "number"
+        },
+        "diamondBalance": {
+          "type": "number"
+        },
+        "vipLevel": {
+          "type": "number"
+        },
+        "svipLevel": {
+          "type": "number"
+        },
+        "showOnlineStatus": {
+          "type": "boolean"
+        },
+        "blockedUserIds": {
+          "type": "array",
+          "description": "Bounded list of up to 50 blocked user/host IDs."
+        },
+        "lastCheckInDate": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "referralCode": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "referredBy": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "aishaId",
+        "coinBalance",
+        "diamondBalance",
+        "vipLevel",
+        "showOnlineStatus",
+        "blockedUserIds",
+        "referralCode",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WalletTransactionRecord": {
+      "title": "WalletTransactionRecord",
+      "description": "Owner-scoped wallet coin and diamond transaction ledger entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "amount": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "txType": {
+          "type": "string",
+          "enum": ["credit", "debit", "withdraw"]
+        },
+        "dateLabel": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "title", "amount", "txType", "dateLabel", "createdAt"]
+    },
+    "VipAssignmentRecord": {
+      "title": "VipAssignmentRecord",
+      "description": "VIP tier (1 to 12) assignment managed by verified administrators.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "vipLevel": {
+          "type": "number"
+        },
+        "assignedAtLabel": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "userName", "vipLevel", "assignedAtLabel", "createdAt", "updatedAt"]
+    },
+    "AdminContactRecord": {
+      "title": "AdminContactRecord",
+      "description": "Restricted admin, agency, BD, and coin-seller contact directory containing phone PII.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["superadmin", "admin", "bd", "agency", "coinseller", "manager"]
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 32
+        },
+        "telegram": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "region": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "paused"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "userId", "role", "phone", "region", "status", "createdAt", "updatedAt"]
+    },
+    "ReferralClaimRecord": {
+      "title": "ReferralClaimRecord",
+      "description": "Tracks one-time referral reward claims when a user joins via an invite link.",
+      "type": "object",
+      "properties": {
+        "referrerCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "referredUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "rewardCoins": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["referrerCode", "referredUid", "rewardCoins", "createdAt"]
+    },
+    "AutoControllerConfigRecord": {
+      "title": "AutoControllerConfigRecord",
+      "description": "Server-persisted auto game controller (15% player win / 85% company share), 15% daily room reward rate, and app version settings.",
+      "type": "object",
+      "properties": {
+        "playerWinPercent": { "type": "number" },
+        "companySharePercent": { "type": "number" },
+        "roomRewardPercent": { "type": "number" },
+        "autoCreditRoomRewards": { "type": "boolean" },
+        "autoCompanyCollection": { "type": "boolean" },
+        "gamesEnabled": { "type": "boolean" },
+        "appVersion": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "playerWinPercent",
+        "companySharePercent",
+        "roomRewardPercent",
+        "autoCreditRoomRewards",
+        "autoCompanyCollection",
+        "gamesEnabled",
+        "appVersion",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "RoomDailyRewardRecord": {
+      "title": "RoomDailyRewardRecord",
+      "description": "Tracks daily Coins dropped in an Audio Room and the automatic 15% reward credited daily to the room host ID.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateStr": { "type": "string", "minLength": 8, "maxLength": 16 },
+        "roomNumber": { "type": "string", "minLength": 1, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomTitle": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "hostId": { "type": "string", "minLength": 1, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hostName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "coinsDropped": { "type": "number" },
+        "rewardPercent": { "type": "number" },
+        "rewardCoins": { "type": "number" },
+        "creditedCoins": { "type": "number" },
+        "status": { "type": "string", "enum": ["auto-credited", "pending"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "dateStr",
+        "roomNumber",
+        "roomTitle",
+        "hostId",
+        "hostName",
+        "coinsDropped",
+        "rewardPercent",
+        "rewardCoins",
+        "creditedCoins",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AppHistoryRecord": {
+      "title": "AppHistoryRecord",
+      "description": "Dedicated audit history collection storing room rewards, game rounds, coin drops, admin changes, and app updates.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": {
+          "type": "string",
+          "enum": ["room-reward", "game-round", "admin-action", "coin-drop", "app-update"]
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "detail": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "amountCoins": { "type": "number" },
+        "companyCoins": { "type": "number" },
+        "dateStr": { "type": "string", "minLength": 8, "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "category",
+        "title",
+        "detail",
+        "actorId",
+        "amountCoins",
+        "companyCoins",
+        "dateStr",
+        "createdAt"
+      ]
+    },
+    "AppUpdateRecord": {
+      "title": "AppUpdateRecord",
+      "description": "Remote app updates and release changelog published by admins for both mobile and PC users.",
+      "type": "object",
+      "properties": {
+        "version": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "notes": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "featureTag": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "isActive": { "type": "boolean" },
+        "publishedBy": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "version",
+        "title",
+        "notes",
+        "featureTag",
+        "isActive",
+        "publishedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles and wallet/privacy state isolated to owner and verified admins."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/WalletTransactionRecord" },
+      "description": "User wallet transaction subcollection gated by parent user ownership."
+    },
+    "/vipAssignments/{assignmentId}": {
+      "schema": { "$ref": "#/entities/VipAssignmentRecord" },
+      "description": "Publicly readable (signed-in) VIP 1-12 assignments, writable strictly by verified admins."
+    },
+    "/adminContacts/{contactId}": {
+      "schema": { "$ref": "#/entities/AdminContactRecord" },
+      "description": "Admin/Agency contact list with phone PII restricted strictly to verified admins."
+    },
+    "/referrals/{referralId}": {
+      "schema": { "$ref": "#/entities/ReferralClaimRecord" },
+      "description": "Referral link signup reward claims scoped to the claiming user."
+    },
+    "/appConfig/{configId}": {
+      "schema": { "$ref": "#/entities/AutoControllerConfigRecord" },
+      "description": "Global auto game controller & room reward percentage settings writable strictly by verified admins."
+    },
+    "/roomRewards/{rewardId}": {
+      "schema": { "$ref": "#/entities/RoomDailyRewardRecord" },
+      "description": "Daily 15% room reward tracking synced per room & date."
+    },
+    "/appHistory/{historyId}": {
+      "schema": { "$ref": "#/entities/AppHistoryRecord" },
+      "description": "Dedicated audit history log synced across mobile & PC."
+    },
+    "/appUpdates/{updateId}": {
+      "schema": { "$ref": "#/entities/AppUpdateRecord" },
+      "description": "Live app release updates published by admins."
+    }
+  }
+}
